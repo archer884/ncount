@@ -6,7 +6,6 @@ authors = ["J/A <archer884@gmail.com>"]
 license = "Unlicense"
 keywords = ["novel", "word-count", "text"]
 readme = "readme.md"
-homepage = "https://github.com/archer884/ncount"
 repository = "https://github.com/archer884/ncount"
 categories = ["command-line-utilities", "text-processing"]
 description = "A word count tool that derives useful stats from Markdown, ignoring HTML comments and footnotes"

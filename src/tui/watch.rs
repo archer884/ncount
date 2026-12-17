@@ -4,7 +4,7 @@ use std::sync::mpsc;
 use std::time::Duration;
 
 use notify::RecursiveMode;
-use notify_debouncer_mini::{DebounceEventResult, Debouncer, new_debouncer};
+use notify_debouncer_mini::{DebounceEventResult, DebouncedEventBatch, Debouncer, new_debouncer};
 
 use crate::Result;
 
@@ -62,11 +62,20 @@ impl Watch {
     pub fn changed(&self) -> Vec<PathBuf> {
         let mut changed = Vec::new();
         while let Ok(result) = self.rx.try_recv() {
-            let Ok(events) = result else { continue };
-            for event in events {
-                if self.tracked.contains(&event.path) && !changed.contains(&event.path) {
-                    changed.push(event.path);
+            match result {
+                Ok(DebouncedEventBatch::Events(events)) => {
+                    for event in events {
+                        if self.tracked.contains(&event.path) && !changed.contains(&event.path) {
+                            changed.push(event.path);
+                        }
+                    }
                 }
+                // The backend may have dropped events (e.g. an inotify queue
+                // overflow), so any tracked file could be stale: reload all.
+                // Also the fallback for batch kinds added in future versions
+                // (the enum is non-exhaustive).
+                Ok(_) => return self.tracked.iter().cloned().collect(),
+                Err(_) => continue,
             }
         }
         changed

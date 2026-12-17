@@ -11,25 +11,25 @@ categories = ["command-line-utilities", "text-processing"]
 description = "A word count tool that derives useful stats from Markdown, ignoring HTML comments and footnotes"
 
 [dependencies]
-clap = { version = "4.6.6", features = ["derive", "wrap_help", "color"] }
+clap = { version = "4.6.10", features = ["derive", "wrap_help", "color"] }
 compact_str = "0.10.0"
 crossterm = "0.29.0"
-either = "1.17.0"
-gix = { version = "0.90.0", default-features = false, features = ["sha1"], optional = true }
-globset = { version = "0.4.20", optional = true }
+either = "1.19.0"
+gix = { version = "0.91.0", default-features = false, features = ["sha1"], optional = true }
+globset = { version = "0.4.22", optional = true }
 globwalk = "0.9.1"
-jiff = { version = "0.2.38", optional = true }
-notify = "8.2.0"
-notify-debouncer-mini = "0.7.0"
-owo-colors = "4.3.0"
+jiff = { version = "1.1.1", optional = true }
+notify = "9.0.0"
+notify-debouncer-mini = "0.8.0"
+owo-colors = "4.4.2"
 prettytable-rs = "0.10.0"
 ratatui = { version = "0.30.2", default-features = false, features = ["crossterm"] }
-regex = "1.13.1"
-similar = { version = "3.2.1", default-features = false, optional = true }
-thiserror = "2.0.20"
-tracing = "0.1.44"
-tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
-unicode-segmentation = "1.13.3"
+regex = "1.13.2"
+similar = { version = "3.3.0", default-features = false, optional = true }
+thiserror = "2.0.21"
+tracing = "0.1.45"
+tracing-subscriber = { version = "0.3.24", features = ["env-filter"] }
+unicode-segmentation = "1.14.0"
 
 [features]
 # `ncount -p`: chart words per day from the manuscript's git history.

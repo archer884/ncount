@@ -399,7 +399,11 @@ switched from net change to both sides 2026-11-09 (see "Added and cut").
   uncommitted words count. Days before the first commit are `None`
   (rendered blank, no zero line). The first day with data is a baseline
   with no bar. Default sizing trims leading `None` days; an explicit
-  `--days` keeps them. A missing parent (shallow clone) ends the walk
+  `--days` keeps them. `--monthly`/`-m` (2026-12-17, conflicts with
+  `--days`) is just an explicit window of `today.day()` days, so it
+  charts the 1st through today (rollover-adjusted `Clock::today`, so at
+  2am on the 1st it's still last month's last day) and keeps blanks the
+  same way `--days` does. A missing parent (shallow clone) ends the walk
   quietly.
 - **Membership**: every path argument resolves to (directory, name
   selector), the same one-level reach as run-once's directory args and

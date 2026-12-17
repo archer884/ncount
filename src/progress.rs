@@ -28,12 +28,21 @@ pub fn run(args: &CommonArgs) -> Result<()> {
         return Err(Error::NoPaths);
     }
 
+    let clock = Clock::system();
+    let today = clock.today();
+    // An explicit window: `--days`, or `--monthly`'s days so far this month
+    // (counted by the same 4am-rollover day as everything else).
+    let requested = match args.monthly() {
+        true => Some(today.day() as usize),
+        false => args.days().map(|days| days as usize),
+    };
+
     let terminal = io::stdout()
         .is_terminal()
         .then(|| ratatui::crossterm::terminal::size().ok())
         .flatten()
         .map(|(width, _)| width as usize);
-    let (width, days) = match (terminal, args.days().map(|days| days as usize)) {
+    let (width, days) = match (terminal, requested) {
         (Some(width), Some(days)) => {
             let room = width.saturating_sub(chart::GUTTER).max(1);
             if days > room {
@@ -49,8 +58,6 @@ pub fn run(args: &CommonArgs) -> Result<()> {
         (None, None) => (chart::GUTTER + FALLBACK_DAYS, FALLBACK_DAYS),
     };
 
-    let clock = Clock::system();
-    let today = clock.today();
     // One extra day: the baseline the first charted day's change is from.
     let mut baseline = today.saturating_sub((days as i64).days());
     let mut history = History::open(args.paths(), args.filter())?;
@@ -73,8 +80,8 @@ pub fn run(args: &CommonArgs) -> Result<()> {
     };
 
     // Sized to fit by default, but no wider than the history itself: start
-    // at the first day with data. (An explicit `--days` keeps its blanks.)
-    if args.days().is_none() {
+    // at the first day with data. (An explicit window keeps its blanks.)
+    if requested.is_none() {
         let first = days.iter().position(Option::is_some).unwrap_or(0);
         days.drain(..first);
         baseline = baseline.saturating_add((first as i64).days());

@@ -47,6 +47,11 @@ pub struct CommonArgs {
     #[arg(long, requires = "progress", value_parser = clap::value_parser!(u32).range(1..))]
     days: Option<u32>,
 
+    /// chart this month to date (instead of `--days`)
+    #[cfg(feature = "progress")]
+    #[arg(short, long, requires = "progress", conflicts_with = "days")]
+    monthly: bool,
+
     /// words added in a day to count it a success (default: 500)
     #[cfg(feature = "progress")]
     #[arg(long, requires = "progress", value_parser = clap::value_parser!(u32).range(1..))]
@@ -170,6 +175,11 @@ impl CommonArgs {
     }
 
     #[cfg(feature = "progress")]
+    pub fn monthly(&self) -> bool {
+        self.monthly
+    }
+
+    #[cfg(feature = "progress")]
     pub fn goal(&self) -> Option<u32> {
         self.goal
     }
@@ -281,6 +291,8 @@ mod tests {
             progress: false,
             #[cfg(feature = "progress")]
             days: None,
+            #[cfg(feature = "progress")]
+            monthly: false,
             #[cfg(feature = "progress")]
             goal: None,
         }
